@@ -136,7 +136,50 @@ try {
   check('Space ends the day without a sale', (await day(page)) === 3 && /You held/.test(await text(page, '#feedback')), `day ${await day(page)}, "${await text(page, '#feedback')}"`);
   const stockCount = await page.locator('.stock-letter').count();
   check('unsold letters stay in stock', stockCount === 4, `${stockCount} letters in stock on day ${await day(page)}`);
+  // --- Dump: the way out of a rack full of letters that spell nothing ------------------------
+  await page.keyboard.type('iii');
+  await page.keyboard.press('Space');
+  const stockBeforeDump = await page.locator('.stock-letter').count();
+  const coinsBeforeDump = await coins(page);
+  await page.keyboard.type('a');
+  const fullRackMessage = await text(page, '#feedback');
+  await page.keyboard.press('-');
+  const dumpMessage = await text(page, '#feedback');
+  const dumpGain = (await coins(page)) - coinsBeforeDump;
+  check('dump clears a clogged rack', stockBeforeDump === 7 && /Rack full/.test(fullRackMessage) && /Dumped/.test(dumpMessage) && dumpGain > 0 && (await page.locator('.stock-letter').count()) === 0,
+    `${stockBeforeDump} stock letters, buy refused, then "${dumpMessage}" (+${dumpGain})`);
+  await page.keyboard.press('-');
+  check('dump with no stock refused', /No stock to dump/.test(await text(page, '#feedback')) && (await coins(page)) === coinsBeforeDump + dumpGain, `"${await text(page, '#feedback')}"`);
   await page.close();
+
+  // --- Focus: Tab never reaches a control hidden under an overlay --------------------------
+  const focus = await openGame();
+  const tabStops = async (count) => {
+    const seen = [];
+    for (let press = 0; press < count; press++) {
+      await focus.keyboard.press('Tab');
+      seen.push(await focus.evaluate(() => {
+        const at = document.activeElement;
+        return at === document.body ? 'page' : `${at.closest('.overlay:not([hidden])') ? '' : 'COVERED:'}${at.dataset.action || at.tagName}`;
+      }));
+    }
+    return seen;
+  };
+  const titleStops = await tabStops(5);
+  await focus.keyboard.press('?');
+  const helpStops = await tabStops(4);
+  await focus.keyboard.press('Escape');
+  await focus.keyboard.press('Enter');
+  await focus.keyboard.type('cat');
+  await focus.keyboard.press('?');
+  const helpOverGameStops = await tabStops(4);
+  await focus.keyboard.press('Escape');
+  await focus.keyboard.press('Enter');
+  const soldAfterHelp = await text(focus, '#feedback');
+  const allStops = [...titleStops, ...helpStops, ...helpOverGameStops];
+  check('Tab stays inside the open overlay', !allStops.some((stop) => stop.startsWith('COVERED:')) && /Sold CAT/.test(soldAfterHelp),
+    `title: ${titleStops.join(' > ')}; help: ${helpStops.join(' > ')}; after help Enter gives "${soldAfterHelp}"`);
+  await focus.close();
 
   // --- Determinism: the same seed deals the same market ------------------------------------
   const snapshot = async (query) => {

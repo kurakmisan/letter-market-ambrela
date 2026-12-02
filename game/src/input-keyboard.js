@@ -1,6 +1,6 @@
 // Keyboard play: the whole game can be played without a mouse.
 // A-Z use or buy a letter, Backspace unplace, Delete undo buy, Enter sell,
-// Space end day, Escape clear, ? help.
+// Space end day, Escape clear, - dump stock at half price, ? help.
 
 export function listenToKeyboard(trader) {
   window.addEventListener('keydown', (event) => {
@@ -58,6 +58,7 @@ function routeTradingKey(trader, key) {
     case 'Backspace': trader.unplaceLastLetter(); return true;
     case 'Delete': trader.undoBuy(); return true;
     case 'Escape': trader.clearWord(); return true;
+    case '-': trader.dumpStock(); return true;
     case 'Enter': if (trader.hasSoldToday()) trader.endDay(); else trader.sellWord(); return true;
     case ' ': trader.endDay(); return true;
     default: return false;

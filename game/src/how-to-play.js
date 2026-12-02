@@ -1,5 +1,6 @@
-// The full how-to-play screen: opens over the game, keeps keyboard focus inside
-// while it is open and hands focus back when it closes. Its text lives in index.html.
+// The full how-to-play screen: opens over the game, takes keyboard focus (main.js makes
+// everything under it inert while it is open) and hands focus back when it closes.
+// Its text lives in index.html.
 
 let focusBeforeOpening = null;
 
@@ -8,7 +9,9 @@ export function openHowToPlay() {
   if (!screen.hidden) return;
   focusBeforeOpening = document.activeElement;
   screen.hidden = false;
-  screen.querySelector('[data-action="close-help"]').focus();
+  // In a short window the card scrolls; keep it at the top so the rules are read first.
+  screen.querySelector('[data-action="close-help"]').focus({ preventScroll: true });
+  screen.scrollTop = 0;
 }
 
 export function closeHowToPlay() {

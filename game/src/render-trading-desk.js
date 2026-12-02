@@ -6,7 +6,7 @@ import { lettersInWord, lettersInStock, latestPurchaseOn } from './rack.js';
 import { contractIsMet } from './contracts.js';
 import { quoteWordSale } from './word-sale.js';
 import { todaysContract, todaysEvent, tomorrowsEvent, quoteSpelledWord, wordsSoldSoFar } from './day-cycle.js';
-import { netWorth } from './scoring.js';
+import { netWorth, dumpValue } from './scoring.js';
 import { makeElement, fillWith, formatCoins } from './dom-helpers.js';
 
 export function renderTradingDesk(view, game, feedback) {
@@ -39,6 +39,10 @@ function renderNewsTicker(ticker, game) {
     parts.push(makeElement('span', tomorrow ? 'ticker-tomorrow hot' : 'ticker-tomorrow',
       tomorrow ? `TOMORROW: ${tomorrow.name} \u2014 ${tomorrow.effect}` : 'TOMORROW: no news yet'));
   }
+  // Refill only when the news changed, so the live region is announced once and not on every move.
+  const headline = parts.map((part) => part.textContent).join(' | ');
+  if (ticker.dataset.headline === headline) return;
+  ticker.dataset.headline = headline;
   fillWith(ticker, parts);
 }
 
@@ -122,7 +126,20 @@ function renderStockShelf(shelf, game) {
     button.append(makeElement('span', 'slot-letter', holding.letter), makeElement('span', 'slot-price', price));
     items.push(button);
   }
+  if (stock.length > 0) items.push(dumpButton(game, stock));
   fillWith(shelf, items);
+}
+
+// The way out when stock letters spell nothing: sell them all for scrap at half price.
+function dumpButton(game, stock) {
+  const coins = dumpValue(game.market, stock);
+  const button = makeElement('button', 'dump-button', `DUMP AT \u00BD PRICE +${formatCoins(coins)} `);
+  button.type = 'button';
+  button.dataset.action = 'dump';
+  button.disabled = game.phase !== 'trading';
+  button.setAttribute('aria-label', `Dump all ${stock.length} stock letters at half price for ${coins} coins`);
+  button.append(makeElement('kbd', '', '-'));
+  return button;
 }
 
 function renderDeskButtons(view, game) {

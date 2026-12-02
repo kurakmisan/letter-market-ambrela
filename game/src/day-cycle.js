@@ -1,19 +1,19 @@
 // The day cycle: one game of ten trading days. Every move a player can make
 // (buy, spell, undo, sell, end the day) is a function here that changes the game
 // and returns a readable result { ok, tone, message } for the feedback line.
-import { ALPHABET, STARTING_COINS, TRADING_DAYS } from './config.js';
+import { ALPHABET, STARTING_COINS, TRADING_DAYS, RACK_SLOTS } from './config.js';
 import { createSeededRandom } from './seeded-random.js';
 import {
   openLetterMarket, priceOf, raisePriceAfterPurchase, restorePrice, liftScarceLetters, ringOpeningBell,
 } from './letter-market.js';
 import {
   createRack, rackIsFull, addBoughtLetter, findInStock, moveToWord, moveToStock, moveLastWordLetterToStock,
-  clearWord, spelledWord, lettersInWord, latestPurchaseOn, discardHoldings,
+  clearWord, spelledWord, lettersInWord, lettersInStock, latestPurchaseOn, discardHoldings,
 } from './rack.js';
 import { rollContractSchedule } from './contracts.js';
 import { scheduleMarketEvents, eventOnDay, applyMarketEvent } from './market-events.js';
 import { whyWordCannotSell, quoteWordSale, floodMarketWithWord } from './word-sale.js';
-import { netWorth, finalWealth } from './scoring.js';
+import { netWorth, finalWealth, dumpValue } from './scoring.js';
 
 export function openNewGame(seed) {
   const random = createSeededRandom(seed);
@@ -61,7 +61,7 @@ export function quoteSpelledWord(game) {
 export function buyLetter(game, letter) {
   if (!ALPHABET.includes(letter)) return refuse('That is not a letter the market trades.');
   if (game.phase !== 'trading') return refuse(tradingIsOverMessage(game));
-  if (rackIsFull(game.rack)) return refuse('Rack full: you can hold 7 letters. Sell a word or undo a buy.');
+  if (rackIsFull(game.rack)) return refuse(`Rack full: you can hold ${RACK_SLOTS} letters. Sell a word, undo a buy or dump your stock.`);
   const price = priceOf(game.market, letter);
   if (price > game.coins) return refuse(`Not enough coins: ${letter} costs ${price}, you have ${game.coins}.`);
   game.coins -= price;
@@ -111,6 +111,18 @@ export function undoLastPurchase(game) {
   restorePrice(game.market, purchase.letter, purchase.priceBeforeBuy);
   discardHoldings(game.rack, [purchase.id]);
   return accept('info', `Undid the buy: ${purchase.letter} returned for ${purchase.paid} coins.`);
+}
+
+// The way out of a rack clogged with letters that spell nothing: a scrap dealer takes
+// every letter waiting in stock (not the ones in the word) at half its market price.
+export function dumpStock(game) {
+  if (game.phase !== 'trading') return refuse(tradingIsOverMessage(game));
+  const stock = lettersInStock(game.rack);
+  if (stock.length === 0) return refuse('No stock to dump: only letters waiting outside your word can be dumped.');
+  const paid = dumpValue(game.market, stock);
+  game.coins += paid;
+  discardHoldings(game.rack, stock.map((holding) => holding.id));
+  return accept('info', `Dumped ${stock.map((holding) => holding.letter).join(' ')} at half price for ${paid} coins.`);
 }
 
 export function sellSpelledWord(game) {

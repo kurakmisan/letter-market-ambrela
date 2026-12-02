@@ -2,7 +2,7 @@
 // moves that the keyboard, the mouse and the screenshot poses all share.
 import {
   openNewGame, buyLetter, useLetter, placeStockLetter, shelveWordLetter, shelveLastWordLetter,
-  clearSpelledWord, undoLastPurchase, sellSpelledWord, endTradingDay,
+  clearSpelledWord, undoLastPurchase, dumpStock, sellSpelledWord, endTradingDay,
 } from './day-cycle.js';
 import { seedForDate, seedFromQuery } from './seeded-random.js';
 import { renderMarketBoard } from './render-market-board.js';
@@ -40,6 +40,7 @@ const view = {
   titleScreen: byId('title-screen'),
   marketNumber: byId('market-number'),
   closingSummary: byId('closing-summary'),
+  behindOverlays: [...document.querySelectorAll('.top-bar, .news-ticker, .trading-floor')],
 };
 
 const dailySeed = seedFromQuery(window.location.search) ?? seedForDate();
@@ -59,6 +60,27 @@ function showScreen(screen) {
   view.app.dataset.screen = screen;
   view.titleScreen.hidden = screen !== 'title';
   view.closingSummary.hidden = screen !== 'summary';
+  fenceOffCoveredScreens(howToPlayIsOpen());
+}
+
+// Whatever sits under an open overlay is made inert, so Tab and Enter can never reach
+// a button the player cannot see (the board under the title, the title under the help).
+function fenceOffCoveredScreens(helpOpen) {
+  const boardCovered = helpOpen || session.screen !== 'trading';
+  for (const part of view.behindOverlays) part.inert = boardCovered;
+  view.titleScreen.inert = helpOpen;
+  view.closingSummary.inert = helpOpen;
+}
+
+function openHelp() {
+  openHowToPlay();
+  fenceOffCoveredScreens(true);
+}
+
+// The fence comes down first, so focus can return to the button that opened the help.
+function closeHelp() {
+  fenceOffCoveredScreens(false);
+  closeHowToPlay();
 }
 
 function redraw() {
@@ -84,8 +106,8 @@ const trader = {
   game: () => session.game,
   hasSoldToday: () => session.game.phase === 'sold',
   helpIsOpen: howToPlayIsOpen,
-  openHelp: openHowToPlay,
-  closeHelp: closeHowToPlay,
+  openHelp,
+  closeHelp,
   playDaily: () => startGame(dailySeed),
   playRandom: () => startGame(1 + Math.floor(Math.random() * 999999)),
   playAgain: () => startGame(session.seed),
@@ -96,6 +118,7 @@ const trader = {
   unplaceLastLetter: () => whenTrading(shelveLastWordLetter),
   clearWord: () => whenTrading(clearSpelledWord),
   undoBuy: () => whenTrading(undoLastPurchase),
+  dumpStock: () => whenTrading(dumpStock),
   sellWord: () => whenTrading(sellSpelledWord),
   endDay() {
     if (session.screen !== 'trading') return;

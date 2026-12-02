@@ -3,7 +3,12 @@ import { LIQUIDATION_RATE, TRADER_RANKS } from './config.js';
 import { priceOf } from './letter-market.js';
 
 export function stockMarketValue(game) {
-  return game.rack.holdings.reduce((sum, holding) => sum + priceOf(game.market, holding.letter), 0);
+  return marketValueOf(game.market, game.rack.holdings);
+}
+
+// What a scrap dealer pays for the given holdings: the liquidation rate, rounded down.
+export function dumpValue(market, holdings) {
+  return Math.floor(marketValueOf(market, holdings) * LIQUIDATION_RATE);
 }
 
 // Coins in hand plus stock at today's prices: the number on the top bar.
@@ -13,11 +18,15 @@ export function netWorth(game) {
 
 // Unsold stock is dumped at a discount when the last day closes.
 export function liquidationValue(game) {
-  return Math.floor(stockMarketValue(game) * LIQUIDATION_RATE);
+  return dumpValue(game.market, game.rack.holdings);
 }
 
 export function finalWealth(game) {
   return game.coins + liquidationValue(game);
+}
+
+function marketValueOf(market, holdings) {
+  return holdings.reduce((sum, holding) => sum + priceOf(market, holding.letter), 0);
 }
 
 export function rankForWealth(wealth) {

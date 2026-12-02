@@ -20,6 +20,7 @@ function performAction(trader, action, data) {
     case 'sell': trader.sellWord(); break;
     case 'undo': trader.undoBuy(); break;
     case 'clear': trader.clearWord(); break;
+    case 'dump': trader.dumpStock(); break;
     case 'end-day': trader.endDay(); break;
     case 'open-help': trader.openHelp(); break;
     case 'close-help': trader.closeHelp(); break;

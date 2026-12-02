@@ -215,6 +215,21 @@
 .stock-letter .slot-letter { font-size: 26px; font-weight: 900; }
 .stock-letter .slot-price { font-size: 16px; font-weight: 800; color: #6a4a00; }
 
+.dump-button {
+  margin-left: 4px;
+  padding: 5px 10px;
+  border: 1px dashed var(--down);
+  border-radius: 6px;
+  background: transparent;
+  color: #ffb3b3;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dump-button:hover:not(:disabled) { background: var(--down-wash); }
+.dump-button:disabled { color: #8496a6; border-color: var(--edge); cursor: not-allowed; }
+
 .feedback {
   margin-top: auto;
   padding: 8px 12px;

@@ -16,6 +16,8 @@ server.
 - A sale pays the sum of the letters' prices at the moment of sale, times a length
   bonus: 3 letters x1, 4 x1.5, 5 x2, 6 x3, 7 x4.
 - Unsold letters stay in your stock. After day 10 they are sold at half price.
+- A rack clogged with letters that spell nothing is never a dead end: DUMP sells the
+  letters in stock (not the ones in your word) at half price, any trading day.
 - Final wealth sets your rank, from Street Peddler to Alphabet Tycoon.
 
 ## The twist: your words move the market
@@ -40,6 +42,7 @@ dear today and that you have not flooded yet.
 | Click a letter in the word to move it to stock | `Backspace` move the last letter to stock |
 | Click a stock letter to put it in the word | `Delete` undo the latest buy of today (full refund) |
 | SELL WORD / UNDO BUY / CLEAR / END DAY buttons | `Enter` sell, `Space` end day, `Esc` clear, `?` help |
+| DUMP AT ½ PRICE button on the stock shelf | `-` dump every stock letter at half price |
 
 The game shows its rules on the board (the HOW TO PLAY card) and on a full help
 screen. Every move answers on the feedback line; a sale opens an itemised receipt.
@@ -84,15 +87,16 @@ The tools need Playwright with Chromium available through `NODE_PATH`; nothing i
 installed by this repository.
 
     node tools/balance-bot.mjs 10          # plays whole games with the real rules, no browser
-    node tools/playtest.mjs                # 23 checks in headless Chromium
+    node tools/playtest.mjs                # 26 checks in headless Chromium
     node tools/take-screenshots.mjs        # rewrites screenshots/
 
 Measured on 3 December 2026 (headless Chromium, 1280x800):
 
-- `playtest.mjs`: 23 of 23 checks pass. A full 10-day game by mouse only and one by
+- `playtest.mjs`: 26 of 26 checks pass. A full 10-day game by mouse only and one by
   keyboard only both reach the closing summary; invalid words, short words, a full
   rack, too-dear letters, a second sale in a day and a repeated word are refused with
-  a message; the same seed gives the same game; 0 console errors, 0 page errors,
+  a message; a clogged rack can be dumped; Tab never reaches a control under an open
+  overlay; the same seed gives the same game; 0 console errors, 0 page errors,
   0 requests outside the local server; no sideways overflow at 1280, 1100 and 900 px.
 - `balance-bot.mjs`, seeds 1 to 10: best-possible play ends between 5,185 and 6,606
   coins, 4-5 letter words only around 2,105, 3-letter words only around 642. All are
