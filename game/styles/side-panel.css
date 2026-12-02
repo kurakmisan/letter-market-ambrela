@@ -1,0 +1,123 @@
+/* The side panel: the always-visible rules card, the sale receipt that replaces
+   it after a sale, and the trade log. */
+
+.rules-card, .sale-receipt, .trade-log { padding: 12px 14px; }
+
+.rules-card h2, .sale-receipt h2, .trade-log h2 {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.rules-card { font-size: 18px; }
+
+.rule-steps { counter-reset: step; display: grid; gap: 4px; }
+
+.rule-steps li { counter-increment: step; padding-left: 30px; position: relative; }
+
+.rule-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--sky);
+  color: #06202f;
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 22px;
+  text-align: center;
+}
+
+.rule-steps b, .twist-list b { color: #ffffff; }
+
+.length-bonus { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 10px; }
+
+.length-bonus span {
+  padding: 2px 7px;
+  border: 1px solid var(--sky);
+  border-radius: 5px;
+  color: var(--sky);
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.rules-card h3 {
+  padding-top: 8px;
+  border-top: 1px solid var(--edge);
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  margin-bottom: 5px;
+}
+
+.twist-list { display: grid; gap: 4px; }
+.falls { color: #ffb3b3; }
+.rises { color: #a9f3c9; }
+.bonus { color: #ffe39a; }
+.news { color: #bfe6ff; }
+
+.rule-goal { margin-top: 8px; font-weight: 900; color: #ffffff; }
+.key-list { margin-top: 7px; font-size: 14px; line-height: 1.75; color: var(--dim); }
+
+.sale-receipt { border-color: var(--up); display: flex; flex-direction: column; gap: 6px; }
+.sale-receipt h2 { color: var(--up); margin-bottom: 0; }
+
+.receipt-word { font-size: 46px; font-weight: 900; letter-spacing: 0.08em; line-height: 1.05; }
+
+.receipt-letters { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.receipt-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 46px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: #dff3ff;
+  color: #06202f;
+}
+
+.receipt-chip b { font-size: 24px; line-height: 1; }
+.receipt-chip span { font-size: 16px; font-weight: 800; color: #6a4a00; }
+.receipt-chip.flooded { background: #ffd9d9; }
+.receipt-chip.flooded span { color: #9b1c1c; }
+
+.receipt-row { display: flex; justify-content: space-between; gap: 10px; font-size: 18px; }
+.receipt-row b { white-space: nowrap; }
+.receipt-row.good { color: var(--up); }
+.receipt-row.bad { color: var(--down); }
+.receipt-row.muted { color: var(--dim); }
+
+.receipt-row.total {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 2px solid var(--edge);
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+.receipt-reaction {
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: var(--down-wash);
+  color: #ffb3b3;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.sale-receipt .action-button { margin-top: 2px; font-size: 20px; }
+
+.trade-log { flex: 1; min-height: 0; }
+.log-empty { color: var(--dim); font-size: 15px; }
+.log-row { display: flex; gap: 12px; align-items: baseline; font-size: 19px; padding: 1px 0; }
+.log-day { color: var(--dim); width: 34px; }
+.log-word { flex: 1; letter-spacing: 0.06em; }
+.log-total { color: var(--up); font-weight: 800; }

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter Market: a stock exchange for the alphabet</title>
+<link rel="stylesheet" href="./styles/theme.css">
+<link rel="stylesheet" href="./styles/trading-floor.css">
+<link rel="stylesheet" href="./styles/side-panel.css">
+<link rel="stylesheet" href="./styles/overlays.css">
+</head>
+<body>
+<div id="app" class="app" data-screen="title">
+
+  <header class="top-bar">
+    <h1 class="brand">LETTER<span>MARKET</span></h1>
+    <dl class="stats">
+      <div class="stat"><dt>DAY</dt><dd id="stat-day">1/10</dd></div>
+      <div class="stat"><dt>COINS</dt><dd id="stat-coins">200</dd></div>
+      <div class="stat"><dt>NET WORTH</dt><dd id="stat-worth">200</dd></div>
+    </dl>
+    <div class="top-buttons">
+      <button type="button" class="ghost-button" data-action="open-help" aria-label="How to play">? HELP</button>
+      <button type="button" class="ghost-button" data-action="restart" aria-label="Restart this market from day one">RESTART</button>
+    </div>
+  </header>
+
+  <p id="news-ticker" class="news-ticker" aria-live="polite"></p>
+
+  <main class="trading-floor">
+
+    <section class="market-panel" aria-labelledby="market-heading">
+      <h2 id="market-heading">THE MARKET <small>click a letter, or type it, to buy at today's price</small></h2>
+      <div id="market-board" class="market-board"></div>
+    </section>
+
+    <section class="desk-panel" aria-labelledby="desk-heading">
+      <div id="contract-card" class="contract-card"></div>
+      <div class="desk-row">
+        <h2 id="desk-heading">YOUR WORD</h2>
+        <div id="word-tray" class="word-tray" aria-label="The word you are spelling"></div>
+      </div>
+      <p id="sale-quote" class="sale-quote"></p>
+      <div class="desk-buttons">
+        <button type="button" id="sell-button" class="action-button sell" data-action="sell">SELL WORD <kbd>Enter</kbd></button>
+        <button type="button" id="undo-button" class="action-button" data-action="undo">UNDO BUY <kbd>Del</kbd></button>
+        <button type="button" id="clear-button" class="action-button" data-action="clear">CLEAR <kbd>Esc</kbd></button>
+        <button type="button" id="end-day-button" class="action-button" data-action="end-day">END DAY <kbd>Space</kbd></button>
+      </div>
+      <div id="stock-shelf" class="stock-shelf" aria-label="Letters you own but are not using"></div>
+      <p id="feedback" class="feedback" role="status" aria-live="assertive"></p>
+    </section>
+
+    <aside class="side-panel">
+      <section id="rules-card" class="rules-card" aria-labelledby="rules-heading">
+        <h2 id="rules-heading">HOW TO PLAY</h2>
+        <ol class="rule-steps">
+          <li><b>BUY</b> letters: click a tile or type.</li>
+          <li><b>SPELL</b> one real word, 3 to 7 letters.</li>
+          <li><b>SELL</b> it: letter prices &times; length bonus.</li>
+        </ol>
+        <p class="length-bonus" aria-label="Length bonus">
+          <span>3&nbsp;&times;1</span><span>4&nbsp;&times;1.5</span><span>5&nbsp;&times;2</span><span>6&nbsp;&times;3</span><span>7&nbsp;&times;4</span>
+        </p>
+        <h3>THE TWIST: THE MARKET REACTS</h3>
+        <ul class="twist-list">
+          <li class="falls">&#9660; Every letter you sell <b>floods</b> the market: &minus;30%.</li>
+          <li class="rises">&#9650; Letters you leave alone get <b>scarce</b>: +8% a day.</li>
+          <li class="bonus">&#9733; Match the <b>buyer's contract</b> for bonus coins.</li>
+        </ul>
+        <p class="rule-goal">One sale a day. No word twice. 10 days. Finish rich.</p>
+        <p class="key-list"><kbd>A-Z</kbd> buy/use <kbd>Enter</kbd> sell <kbd>Space</kbd> end day <kbd>Bksp</kbd> unplace <kbd>Del</kbd> undo buy <kbd>?</kbd> help</p>
+      </section>
+      <section id="sale-receipt" class="sale-receipt" aria-live="polite" hidden></section>
+      <section id="trade-log" class="trade-log" aria-label="Your sales so far"></section>
+    </aside>
+
+  </main>
+
+  <section id="title-screen" class="overlay title-screen" aria-labelledby="title-heading">
+    <div class="overlay-card">
+      <p class="eyebrow">A STOCK EXCHANGE FOR THE ALPHABET</p>
+      <h2 id="title-heading" class="logo">LETTER<span>MARKET</span></h2>
+      <p class="tagline">Buy letters low. Spell a word. Sell it high.<br>But every letter you sell <em>crashes its own price</em>.</p>
+      <ul class="title-points">
+        <li><b>26 live prices.</b> Rare letters cost more and pay more.</li>
+        <li><b>One word a day, ten days.</b> Longer words multiply the sale.</li>
+        <li><b>Sold letters flood, ignored letters soar.</b> Never lean on the same letters twice.</li>
+      </ul>
+      <div class="overlay-buttons">
+        <button type="button" class="action-button sell" data-action="play-daily">PLAY TODAY'S MARKET <kbd>Enter</kbd></button>
+        <button type="button" class="action-button" data-action="play-random">RANDOM MARKET <kbd>N</kbd></button>
+        <button type="button" class="action-button" data-action="open-help">HOW TO PLAY <kbd>?</kbd></button>
+      </div>
+      <p id="market-number" class="market-number"></p>
+    </div>
+  </section>
+
+  <section id="how-to-play-screen" class="overlay how-to-play-screen" role="dialog" aria-modal="true" aria-labelledby="how-heading" hidden>
+    <div class="overlay-card wide">
+      <h2 id="how-heading">HOW TO PLAY <span>LETTER MARKET</span></h2>
+      <p class="how-goal">Turn <b>200 coins</b> into a fortune in <b>10 trading days</b>: buy letters, sell words.</p>
+      <div class="how-columns">
+        <div class="how-block">
+          <h3>EACH DAY</h3>
+          <ol>
+            <li><b>BUY</b> letters at today's prices. Your rack holds 7.</li>
+            <li><b>SPELL</b> one real English word, 3 to 7 letters.</li>
+            <li><b>SELL</b> it: letter prices &times; length bonus. One sale a day, no word twice.</li>
+          </ol>
+          <p class="length-bonus big"><span>3 letters &times;1</span><span>4 &times;1.5</span><span>5 &times;2</span><span>6 &times;3</span><span>7 &times;4</span></p>
+          <p class="how-example">STONE at S12 T14 O10 N10 E10 = 56 &times; 2 = <b>112 coins</b></p>
+        </div>
+        <div class="how-block twist">
+          <h3>THE TWIST: YOUR WORDS MOVE THE MARKET</h3>
+          <ul>
+            <li class="falls">&#9660; <b>FLOOD</b> Each letter you sell drops 30%. In GEESE the 2nd E already sells cheaper.</li>
+            <li class="rises">&#9650; <b>SCARCITY</b> Letters you do not sell rise 8% every night.</li>
+            <li class="bonus">&#9733; <b>CONTRACT</b> Today's buyer pays a bonus for a word of the right shape.</li>
+            <li class="news">&#9889; <b>NEWS</b> Crashes and rallies are announced a day early. Speculate!</li>
+          </ul>
+          <p class="how-note">Unsold letters stay in stock and move with the market. After day 10 they are sold at half price. Your final wealth sets your rank, from Street Peddler to Alphabet Tycoon.</p>
+        </div>
+      </div>
+      <div class="how-controls">
+        <p><b>MOUSE</b> click a market tile to buy &middot; click a letter to move it between word and stock &middot; buttons to sell, undo, clear, end day</p>
+        <p><b>KEYS</b> <kbd>A-Z</kbd> use from stock or buy <kbd>Backspace</kbd> unplace <kbd>Delete</kbd> undo buy <kbd>Enter</kbd> sell <kbd>Space</kbd> end day <kbd>Esc</kbd> clear <kbd>?</kbd> help</p>
+      </div>
+      <div class="overlay-buttons">
+        <button type="button" class="action-button sell" data-action="close-help">GOT IT <kbd>Enter</kbd></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="closing-summary" class="overlay closing-summary" aria-labelledby="closing-heading" hidden></section>
+
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
